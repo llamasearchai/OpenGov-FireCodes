@@ -1,0 +1,821 @@
+
+
+
+## Overview
+
+OpenGov-FireCodes is a terminal-first Fire Protection and Life Safety toolkit for screening-level analyses and report scaffolding, focused on U.S. Federal work and state programs in Indiana, Ohio, and California. It supports:
+
+-    Occupancy classification helpers and occupant load calculations
+-    Egress capacity and minimum exits checks; travel distance screening
+-    Hazen–Williams friction loss for sprinkler/standpipe piping
+-    Sprinkler area–density demand and hose allowance summaries
+-    Standpipe demand and pump head screening
+-    Hazardous materials MAQ control-area checks
+-    Report templates and state profiles (CA/IN/OH)
+
+Important: This is not a code or standard. It is an engineering aid. Always verify with the adopted state/local codes (IBC/CBC/Ohio/Indiana amendments, IFC/CFC, NFPA 13/14/72/20, etc.) and the Authority Having Jurisdiction (AHJ).
+
+## Project layout
+
+```
+OpenGov-FireCodes/
+├─ pyproject.toml
+├─ tox.ini
+├─ README.md
+├─ .gitignore
+├─ .ruff.toml
+├─ src/
+│  └─ open_gov_firecodes/
+│     ├─ __init__.py
+│     ├─ cli.py
+│     ├─ utils.py
+│     ├─ states.py
+│     ├─ occupancy.py
+│     ├─ egress.py
+│     ├─ hydraulics.py
+│     ├─ sprinkler.py
+│     ├─ standpipe.py
+│     ├─ hazmat.py
+│     └─ reports.py
+└─ tests/
+   ├─ test_occupancy.py
+   ├─ test_hydraulics.py
+   ├─ test_sprinkler.py
+   ├─ test_maq.py
+   └─ test_cli_occupancy.py
+```
+
+## Math references
+
+-    Occupant load from area and load factor \(LF\) in ft²/person:
+    \[\text{Occupants} = \left\lceil \frac{A_{\text{ft}^2}}{LF_{\text{ft}^2/\text{person}}} \right\rceil\]
+
+-    Egress width factors (screening defaults):
+    - Sprinklered: stairs 0.20 in/person, other egress 0.15 in/person
+    - Unsprinklered: stairs 0.30 in/person, other egress 0.20 in/person
+
+-    Hazen–Williams head loss (US customary):
+    \[h_f \text{ (ft)} = 4.52\,\frac{Q^{1.85}\,L}{C^{1.85}\,d^{4.87}}\]
+    with \(Q\) in gpm, \(L\) in 100 ft-equivalent (handled in function for feet), \(d\) in inches. Pressure drop \(\Delta p\) in psi via \(\Delta p \approx 0.433\,h_f\).
+
+-    Sprinkler area–density method:
+    \[Q_{\text{demand}} = \rho\,A + Q_{\text{hose}}\]
+    where \(\rho\) is density (gpm/ft²), \(A\) is remote area (ft²).
+
+-    Standpipe Class I demand:
+    \[Q = \min\left(1000,\ 500 + 250\,(N-1)\right)\ \text{gpm},\quad p_{\text{outlet}} \ge 100\ \text{psi}\]
+
+-    MAQ exceedance ratio:
+    \[\text{ratio} = \frac{\text{quantity}}{\text{MAQ}_\text{adjusted}}\]
+    with MAQ adjusted by multipliers for sprinklers/control areas when permitted by the adopted code.
+
+## Source code
+
+### pyproject.toml
+
+```toml
+    [build-system]
+    requires = ["hatchling>=1.25.0"]
+    build-backend = "hatchling.build"
+    
+    [project]
+    name = "opengov-firecodes"
+    version = "0.1.0"
+    description = "OpenGov-FireCodes: Fire protection and life safety screening toolkit (IN/OH/CA focus)."
+    readme = "README.md"
+    requires-python = ">=3.11"
+    license = { text = "MIT" }
+    authors = [{ name = "OpenGov-FireCodes Maintainers" }]
+    classifiers = [
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.11",
+        "License :: OSI Approved :: MIT License",
+        "Environment :: Console",
+        "Topic :: Scientific/Engineering",
+    ]
+    dependencies = [
+        "numpy>=1.26.4",
+        "pandas>=2.2.2",
+        "typer>=0.12.3",
+        "rich>=13.7.1",
+    ]
+    
+    [project.scripts]
+    opengov-firecodes = "open_gov_firecodes.cli:app"
+    
+    [tool.hatch.build.targets.wheel]
+    packages = ["src/open_gov_firecodes"]
+    
+    [tool.hatch.envs.default]
+    dependencies = [
+        "pytest>=8.3.2",
+        "pytest-cov>=5.0.0",
+        "ruff>=0.6.9",
+        "mypy>=1.11.2",
+    ]
+    features = []
+    
+    [tool.hatch.envs.default.scripts]
+    test = "pytest -q"
+    cov = "pytest --cov=open_gov_firecodes --cov-report=term-missing"
+    lint = "ruff check ."
+    format = "ruff format ."
+    typecheck = "mypy src"
+    
+    [tool.ruff]
+    line-length = 100
+    target-version = "py311"
+    
+    [tool.mypy]
+    python_version = "3.11"
+    warn_unused_configs = true
+    disallow_untyped_defs = true
+    no_implicit_optional = true
+    strict_optional = true
+    check_untyped_defs = true
+    ignore_missing_imports = true
+```
+
+### tox.ini
+
+```ini
+    [tox]
+    envlist = py311
+    
+    [testenv]
+    deps =
+        pytest>=8.3.2
+    commands =
+        pytest -q
+```
+
+### .ruff.toml
+
+```toml
+    line-length = 100
+    target-version = "py311"
+```
+
+### .gitignore
+
+```gitignore
+    __pycache__/
+    .pytest_cache/
+    .ruff_cache/
+    .mypy_cache/
+    .venv/
+    .env
+    dist/
+    build/
+    *.egg-info/
+    *.csv
+```
+
+### src/open_gov_firecodes/__init__.py
+
+```python
+    """
+    OpenGov-FireCodes: Fire protection and life safety screening toolkit for IN/OH/CA.
+    """
+    
+    __all__ = ["__version__"]
+    __version__ = "0.1.0"
+```
+
+### src/open_gov_firecodes/utils.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    FT_PER_IN = 1.0 / 12.0
+    PSI_PER_FT_WATER = 0.433
+    
+    def ceil_int(x: float) -> int:
+        import math
+    
+        return int(math.ceil(x))
+```
+
+### src/open_gov_firecodes/states.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    from typing import Dict, List, Literal
+    
+    StateCode = Literal["CA", "IN", "OH"]
+    
+    @dataclass(frozen=True)
+    class StateProfile:
+        code: StateCode
+        name: str
+        adopts: str
+        agencies: List[str]
+        notes: str
+    
+    def _ca() -> StateProfile:
+        return StateProfile(
+            code="CA",
+            name="California",
+            adopts="CBC/CFC (IBC/IFC-based) with state amendments",
+            agencies=["OSFM", "Local Fire Authority", "DSA/HCAI (as applicable)"],
+            notes="Expect local amendments; wildland–urban interface (WUI) may apply.",
+        )
+    
+    def _in_() -> StateProfile:
+        return StateProfile(
+            code="IN",
+            name="Indiana",
+            adopts="Indiana Building/Fire Codes (IBC/IFC-based) with state amendments",
+            agencies=["IDHS/State Fire Marshal", "Local AHJ"],
+            notes="State amendments modify IBC/IFC provisions; verify current adoptions.",
+        )
+    
+    def _oh() -> StateProfile:
+        return StateProfile(
+            code="OH",
+            name="Ohio",
+            adopts="Ohio Building/Fire Codes (IBC/IFC-based) with state amendments",
+            agencies=["Ohio Board of Building Standards", "Local AHJ"],
+            notes="Ohio-specific modifications; coordinate with local fire officials.",
+        )
+    
+    _REGISTRY: Dict[StateCode, StateProfile] = {"CA": _ca(), "IN": _in_(), "OH": _oh()}
+    
+    def list_states() -> list[StateProfile]:
+        return [p for _, p in sorted(_REGISTRY.items(), key=lambda kv: kv[0])]
+    
+    def get_state(code: StateCode) -> StateProfile:
+        if code not in _REGISTRY:
+            raise KeyError(f"Unsupported state '{code}'. Supported: {', '.join(_REGISTRY.keys())}")
+        return _REGISTRY[code]
+```
+
+### src/open_gov_firecodes/occupancy.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    from .utils import ceil_int
+    
+    @dataclass(frozen=True)
+    class OccupantLoadInput:
+        area_ft2: float
+        load_factor_ft2_per_person: float
+    
+    def occupant_load(inp: OccupantLoadInput) -> int:
+        """
+        Return occupant load as a ceiling of area/load factor.
+        """
+        if inp.area_ft2 <= 0 or inp.load_factor_ft2_per_person <= 0:
+            raise ValueError("area and load factor must be > 0")
+        return ceil_int(inp.area_ft2 / inp.load_factor_ft2_per_person)
+```
+
+### src/open_gov_firecodes/egress.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    @dataclass(frozen=True)
+    class EgressCapacityInput:
+        occupants: int
+        sprinklered: bool = True
+    
+    @dataclass(frozen=True)
+    class EgressCapacityResult:
+        min_exits: int
+        stair_width_in: float
+        other_width_in: float
+    
+    def min_exits_by_occupant_load(occupants: int) -> int:
+        if occupants <= 49:
+            return 1
+        if occupants <= 499:
+            return 2
+        if occupants <= 999:
+            return 3
+        return 4
+    
+    def required_widths(inp: EgressCapacityInput) -> EgressCapacityResult:
+        """
+        Compute minimum exit count and required aggregate egress widths (inches).
+        Defaults reflect typical IBC-style values for screening.
+        """
+        stairs_factor = 0.20 if inp.sprinklered else 0.30
+        other_factor = 0.15 if inp.sprinklered else 0.20
+        stairs = stairs_factor * float(inp.occupants)
+        other = other_factor * float(inp.occupants)
+        return EgressCapacityResult(min_exits=min_exits_by_occupant_load(inp.occupants), stair_width_in=stairs, other_width_in=other)
+    
+    @dataclass(frozen=True)
+    class TravelDistanceInput:
+        occupancy_group: str
+        sprinklered: bool
+        measured_travel_ft: float
+    
+    @dataclass(frozen=True)
+    class TravelDistanceResult:
+        allowed_ft: float
+        compliant: bool
+    
+    def allowed_travel_distance_ft(occupancy_group: str, sprinklered: bool) -> float:
+        """
+        Screening defaults: most common allowances (e.g., B, M, S).
+        """
+        base = 300.0 if sprinklered else 200.0
+        return base
+    
+    def travel_distance_check(inp: TravelDistanceInput) -> TravelDistanceResult:
+        allowed = allowed_travel_distance_ft(inp.occupancy_group, inp.sprinklered)
+        return TravelDistanceResult(allowed_ft=allowed, compliant=(inp.measured_travel_ft <= allowed))
+```
+
+### src/open_gov_firecodes/hydraulics.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    from .utils import PSI_PER_FT_WATER
+    
+    @dataclass(frozen=True)
+    class HazenWilliamsInput:
+        Q_gpm: float
+        C: float
+        d_in: float
+        L_ft: float
+    
+    @dataclass(frozen=True)
+    class HazenWilliamsResult:
+        head_loss_ft: float
+        pressure_loss_psi: float
+    
+    def hazen_williams(inp: HazenWilliamsInput) -> HazenWilliamsResult:
+        """
+        Hazen–Williams head loss in feet and psi. Units: Q gpm, d inches, L feet.
+        """
+        if inp.Q_gpm < 0 or inp.C <= 0 or inp.d_in <= 0 or inp.L_ft < 0:
+            raise ValueError("Invalid input values.")
+        # h_f in feet using standard US customary formula
+        hf_per_100ft = 4.52 * (inp.Q_gpm ** 1.85) / (inp.C ** 1.85 * inp.d_in ** 4.87)
+        hf = hf_per_100ft * (inp.L_ft / 100.0)
+        dpsi = hf * PSI_PER_FT_WATER
+        return HazenWilliamsResult(head_loss_ft=hf, pressure_loss_psi=dpsi)
+```
+
+### src/open_gov_firecodes/sprinkler.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    @dataclass(frozen=True)
+    class AreaDensityInput:
+        density_gpm_per_ft2: float
+        area_ft2: float
+        hose_allowance_gpm: float = 250.0
+    
+    @dataclass(frozen=True)
+    class AreaDensityResult:
+        demand_flow_gpm: float
+    
+    def area_density_demand(inp: AreaDensityInput) -> AreaDensityResult:
+        if inp.density_gpm_per_ft2 <= 0 or inp.area_ft2 <= 0 or inp.hose_allowance_gpm < 0:
+            raise ValueError("Invalid inputs.")
+        q = inp.density_gpm_per_ft2 * inp.area_ft2 + inp.hose_allowance_gpm
+        return AreaDensityResult(demand_flow_gpm=q)
+```
+
+### src/open_gov_firecodes/standpipe.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    
+    from .utils import PSI_PER_FT_WATER
+    
+    @dataclass(frozen=True)
+    class StandpipeDemandInput:
+        number_of_standpipes: int
+        elevation_gain_ft: float
+        friction_loss_psi: float
+        supply_psi: float = 0.0
+    
+    @dataclass(frozen=True)
+    class StandpipeDemandResult:
+        flow_gpm: float
+        residual_at_outlet_psi: float
+        required_pump_discharge_psi: float
+    
+    def class_i_flow_gpm(n: int) -> float:
+        if n <= 1:
+            return 500.0
+        return min(1000.0, 500.0 + 250.0 * (n - 1))
+    
+    def standpipe_pump_head(inp: StandpipeDemandInput) -> StandpipeDemandResult:
+        flow = class_i_flow_gpm(inp.number_of_standpipes)
+        residual_outlet = 100.0
+        elevation_psi = inp.elevation_gain_ft * PSI_PER_FT_WATER
+        required_at_base = residual_outlet + elevation_psi + inp.friction_loss_psi
+        pump_discharge = max(0.0, required_at_base - inp.supply_psi)
+        return StandpipeDemandResult(flow_gpm=flow, residual_at_outlet_psi=residual_outlet, required_pump_discharge_psi=pump_discharge)
+```
+
+### src/open_gov_firecodes/hazmat.py
+
+```python
+    from __future__ import annotations
+    
+    from dataclasses import dataclass
+    from typing import List
+    
+    @dataclass(frozen=True)
+    class MAQItem:
+        material: str
+        quantity: float
+        maq_base: float
+        sprinkler_multiplier: float = 1.0
+        control_area_multiplier: float = 1.0
+    
+        def adjusted_maq(self) -> float:
+            return float(self.maq_base * self.sprinkler_multiplier * self.control_area_multiplier)
+    
+        def ratio(self) -> float:
+            adj = self.adjusted_maq()
+            return float(self.quantity / adj) if adj > 0 else float("inf")
+    
+    @dataclass(frozen=True)
+    class MAQSummary:
+        total_materials: int
+        exceeds: List[str]
+    
+    def maq_check(items: List[MAQItem]) -> MAQSummary:
+        exceeds = [it.material for it in items if it.ratio() > 1.0]
+        return MAQSummary(total_materials=len(items), exceeds=exceeds)
+```
+
+### src/open_gov_firecodes/reports.py
+
+```python
+    from __future__ import annotations
+    
+    from pathlib import Path
+    import pandas as pd
+    
+    def write_life_safety_template(path: Path) -> None:
+        cols = [
+            "project",
+            "address",
+            "jurisdiction",
+            "codes_adopted",
+            "occupancy_group",
+            "construction_type",
+            "sprinklered",
+            "area_ft2",
+            "occupant_load",
+            "min_exits",
+            "egress_width_stairs_in",
+            "egress_width_other_in",
+            "standpipe_required",
+            "fire_flow_notes",
+            "hazmat_control_areas",
+            "notes",
+        ]
+        pd.DataFrame(columns=cols).to_csv(path, index=False)
+```
+
+### src/open_gov_firecodes/cli.py
+
+```python
+    from __future__ import annotations
+    
+    from pathlib import Path
+    
+    import typer
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.theme import Theme
+    
+    from .states import list_states, get_state
+    from .occupancy import OccupantLoadInput, occupant_load
+    from .egress import EgressCapacityInput, required_widths, TravelDistanceInput, travel_distance_check
+    from .hydraulics import HazenWilliamsInput, hazen_williams
+    from .sprinkler import AreaDensityInput, area_density_demand
+    from .standpipe import StandpipeDemandInput, standpipe_pump_head
+    from .hazmat import MAQItem, maq_check
+    from .reports import write_life_safety_template
+    
+    app = typer.Typer(help="OpenGov-FireCodes: Fire protection and life safety toolkit (IN/OH/CA).")
+    console = Console(theme=Theme({"info": "cyan", "error": "red", "success": "green"}))
+    
+    
+    @app.command("list-states")
+    def cmd_list_states() -> None:
+        profiles = list_states()
+        lines = [f"{p.code}: {p.name} — {p.adopts}. Agencies: {', '.join(p.agencies)}. {p.notes}" for p in profiles]
+        console.print(Panel("\n".join(lines), title="Supported States"))
+    
+    
+    @app.command("occupancy-load")
+    def cmd_occupancy_load(
+        area_ft2: float = typer.Option(..., "--area", help="Floor area (ft^2)."),
+        load_factor: float = typer.Option(..., "--lf", help="Load factor (ft^2/person)."),
+    ) -> None:
+        ol = occupant_load(OccupantLoadInput(area_ft2=area_ft2, load_factor_ft2_per_person=load_factor))
+        console.print(Panel(f"Occupant load = {ol} persons", title="Occupancy"))
+    
+    
+    @app.command("egress-check")
+    def cmd_egress_check(
+        occupants: int = typer.Option(..., "--occ", help="Occupant load (persons)."),
+        sprinklered: bool = typer.Option(True, "--sprinklered/--unsprinklered", help="Sprinkler status."),
+        stairs_width_in: float = typer.Option(None, "--stairs", help="Provided aggregate stair width (in)."),
+        other_width_in: float = typer.Option(None, "--other", help="Provided aggregate other egress width (in)."),
+    ) -> None:
+        res = required_widths(EgressCapacityInput(occupants=occupants, sprinklered=sprinklered))
+        msg = [
+            f"Min exits: {res.min_exits}",
+            f"Required stairs width: {res.stair_width_in:.1f} in",
+            f"Required other egress width: {res.other_width_in:.1f} in",
+        ]
+        if stairs_width_in is not None:
+            msg.append(f"Stairs provided: {stairs_width_in:.1f} in -> {'OK' if stairs_width_in >= res.stair_width_in else 'NOT OK'}")
+        if other_width_in is not None:
+            msg.append(f"Other egress provided: {other_width_in:.1f} in -> {'OK' if other_width_in >= res.other_width_in else 'NOT OK'}")
+        console.print(Panel("\n".join(msg), title="Egress"))
+    
+    
+    @app.command("travel-distance")
+    def cmd_travel_distance(
+        occupancy_group: str = typer.Option("B", "--group", help="Occupancy group (informational)."),
+        sprinklered: bool = typer.Option(True, "--sprinklered/--unsprinklered"),
+        measured_ft: float = typer.Option(..., "--measured", help="Measured travel distance (ft)."),
+    ) -> None:
+        res = travel_distance_check(TravelDistanceInput(occupancy_group=occupancy_group, sprinklered=sprinklered, measured_travel_ft=measured_ft))
+        console.print(Panel(f"Allowed: {res.allowed_ft:.0f} ft\nMeasured: {measured_ft:.0f} ft\nResult: {'COMPLIANT' if res.compliant else 'NON-COMPLIANT'}", title="Travel Distance"))
+    
+    
+    @app.command("hw-friction")
+    def cmd_hw_friction(
+        Q_gpm: float = typer.Option(..., "--Q", help="Flow (gpm)."),
+        C: float = typer.Option(120.0, "--C", help="Hazen–Williams C factor."),
+        d_in: float = typer.Option(..., "--d", help="Pipe inside diameter (in)."),
+        L_ft: float = typer.Option(..., "--L", help="Pipe length (ft)."),
+    ) -> None:
+        res = hazen_williams(HazenWilliamsInput(Q_gpm=Q_gpm, C=C, d_in=d_in, L_ft=L_ft))
+        console.print(Panel(f"Head loss: {res.head_loss_ft:.2f} ft\nPressure loss: {res.pressure_loss_psi:.2f} psi", title="Hazen–Williams"))
+    
+    
+    @app.command("sprinkler-demand")
+    def cmd_sprinkler_demand(
+        density: float = typer.Option(..., "--density", help="gpm/ft^2"),
+        area: float = typer.Option(..., "--area", help="Remote area (ft^2)"),
+        hose: float = typer.Option(250.0, "--hose", help="Hose allowance (gpm)"),
+    ) -> None:
+        res = area_density_demand(AreaDensityInput(density_gpm_per_ft2=density, area_ft2=area, hose_allowance_gpm=hose))
+        console.print(Panel(f"Demand flow = {res.demand_flow_gpm:.1f} gpm", title="Sprinkler Area–Density"))
+    
+    
+    @app.command("standpipe-head")
+    def cmd_standpipe_head(
+        n_standpipes: int = typer.Option(..., "--n", help="Number of standpipes."),
+        elevation_gain_ft: float = typer.Option(..., "--elev", help="Elevation gain to outlet (ft)."),
+        friction_loss_psi: float = typer.Option(0.0, "--fric", help="Total friction loss to outlet (psi)."),
+        supply_psi: float = typer.Option(0.0, "--supply", help="Available supply at base (psi)."),
+    ) -> None:
+        res = standpipe_pump_head(StandpipeDemandInput(number_of_standpipes=n_standpipes, elevation_gain_ft=elevation_gain_ft, friction_loss_psi=friction_loss_psi, supply_psi=supply_psi))
+        console.print(Panel(f"Flow demand = {res.flow_gpm:.0f} gpm\nRequired discharge ≈ {res.required_pump_discharge_psi:.1f} psi (to achieve 100 psi at outlet)", title="Standpipe"))
+    
+    
+    @app.command("maq-check")
+    def cmd_maq_check(
+        materials: str = typer.Option(..., "--items", help="Comma-separated items 'name:qty:maq[:spr_mult][:ca_mult]'"),
+    ) -> None:
+        items = []
+        for token in materials.split(","):
+            parts = [p.strip() for p in token.split(":")]
+            if len(parts) < 3:
+                raise typer.BadParameter("Format each item as 'name:qty:maq[:spr_mult][:ca_mult]'.")
+            name, qty, maq = parts[:3]
+            spr = float(parts[3]) if len(parts) >= 4 else 1.0
+            ca = float(parts[4]) if len(parts) >= 5 else 1.0
+            items.append(MAQItem(material=name, quantity=float(qty), maq_base=float(maq), sprinkler_multiplier=spr, control_area_multiplier=ca))
+        summary = maq_check(items)
+        lines = [f"{it.material}: ratio={it.ratio():.2f}, adjusted MAQ={it.adjusted_maq():.1f}" for it in items]
+        lines.append(f"Exceeds: {', '.join(summary.exceeds) if summary.exceeds else '(none)'}")
+        console.print(Panel("\n".join(lines), title="MAQ Check"))
+    
+    
+    @app.command("report-template")
+    def cmd_report_template(out: Path = typer.Option(Path("life_safety_template.csv"), "--out")) -> None:
+        write_life_safety_template(out)
+        console.print(Panel(f"Wrote life safety template to {out}", title="Reports"))
+    
+    
+    if __name__ == "__main__":
+        app()
+```
+
+## Tests
+
+### tests/test_occupancy.py
+
+```python
+    from __future__ import annotations
+    
+    from open_gov_firecodes.occupancy import OccupantLoadInput, occupant_load
+    from open_gov_firecodes.egress import required_widths, EgressCapacityInput
+    
+    def test_occupant_load_and_widths() -> None:
+        ol = occupant_load(OccupantLoadInput(area_ft2=2000.0, load_factor_ft2_per_person=100.0))
+        assert ol == 20
+        res = required_widths(EgressCapacityInput(occupants=ol, sprinklered=True))
+        assert abs(res.stair_width_in - 4.0) < 1e-6  # 20 * 0.20
+        assert abs(res.other_width_in - 3.0) < 1e-6  # 20 * 0.15
+```
+
+### tests/test_hydraulics.py
+
+```python
+    from __future__ import annotations
+    
+    from open_gov_firecodes.hydraulics import hazen_williams, HazenWilliamsInput
+    
+    def test_hazen_williams_reasonable() -> None:
+        # 500 gpm, C=120, d=4 in, L=200 ft
+        res = hazen_williams(HazenWilliamsInput(Q_gpm=500.0, C=120.0, d_in=4.0, L_ft=200.0))
+        assert res.head_loss_ft > 0
+        assert res.pressure_loss_psi > 0
+```
+
+### tests/test_sprinkler.py
+
+```python
+    from __future__ import annotations
+    
+    from open_gov_firecodes.sprinkler import area_density_demand, AreaDensityInput
+    
+    def test_area_density_calc() -> None:
+        # 0.15 gpm/ft^2 over 3000 ft^2 + 250 hose = 700 gpm
+        res = area_density_demand(AreaDensityInput(density_gpm_per_ft2=0.15, area_ft2=3000.0, hose_allowance_gpm=250.0))
+        assert abs(res.demand_flow_gpm - 700.0) < 1e-6
+```
+
+### tests/test_maq.py
+
+```python
+    from __future__ import annotations
+    
+    from open_gov_firecodes.hazmat import MAQItem, maq_check
+    
+    def test_maq_exceedance() -> None:
+        items = [
+            MAQItem(material="Class IB Flammable Liquid", quantity=120.0, maq_base=120.0, sprinkler_multiplier=2.0, control_area_multiplier=1.0),  # adjusted 240 -> ratio 0.5
+            MAQItem(material="Corrosive", quantity=600.0, maq_base=500.0, sprinkler_multiplier=1.0, control_area_multiplier=1.0),  # ratio 1.2
+        ]
+        summary = maq_check(items)
+        assert "Corrosive" in summary.exceeds
+        assert "Class IB Flammable Liquid" not in summary.exceeds
+```
+
+### tests/test_cli_occupancy.py
+
+```python
+    from __future__ import annotations
+    
+    from typer.testing import CliRunner
+    
+    from open_gov_firecodes.cli import app
+    
+    runner = CliRunner()
+    
+    def test_cli_occupancy_load() -> None:
+        result = runner.invoke(app, ["occupancy-load", "--area", "2000", "--lf", "100"])
+        assert result.exit_code == 0
+        assert "Occupant load" in result.stdout
+```
+
+## README.md
+
+```markdown
+    # OpenGov-FireCodes
+    
+    A terminal-first Fire Protection and Life Safety toolkit for screening-level analyses and report scaffolding, focused on Indiana (IN), Ohio (OH), and California (CA).
+    
+    It supports:
+    - Occupancy and egress screening (occupant load, minimum exits, egress capacity, travel distance)
+    - Hazen–Williams friction loss for sprinkler/standpipe piping
+    - Sprinkler area–density demand and hose allowance
+    - Standpipe (Class I) demand and pump discharge head
+    - Hazardous materials MAQ control-area checks
+    - Report templates and state profiles (CA/IN/OH)
+    
+    ## Safety and compliance
+    - This software is not a substitute for adopted codes/standards or AHJ approval. It provides screening calculations only.
+    - Verify all outputs against IBC/IFC/CBC, NFPA 13/14/20/72, and current state/local amendments (IN/OH/CA).
+    
+    ## Install and test (uv)
+    - Install uv: https://docs.astral.sh/uv/
+    - Create environment and sync:
+    
+        ```bash
+            uv venv -p 3.11
+            uv sync
+        ```
+    
+    - Run tests:
+    
+        ```bash
+            uv run pytest -q
+        ```
+    
+    ## CLI usage examples
+    
+    - List supported states:
+    
+        ```bash
+            uv run opengov-firecodes list-states
+        ```
+    
+    - Occupant load and egress capacity:
+    
+        ```bash
+            uv run opengov-firecodes occupancy-load --area 2000 --lf 100
+            uv run opengov-firecodes egress-check --occ 200 --sprinklered --stairs 50 --other 40
+        ```
+    
+    - Travel distance screening:
+    
+        ```bash
+            uv run opengov-firecodes travel-distance --group B --sprinklered --measured 275
+        ```
+    
+    - Hazen–Williams friction:
+    
+        ```bash
+            uv run opengov-firecodes hw-friction --Q 500 --C 120 --d 4 --L 200
+        ```
+    
+    - Sprinkler area–density demand:
+    
+        ```bash
+            uv run opengov-firecodes sprinkler-demand --density 0.15 --area 3000 --hose 250
+        ```
+    
+    - Standpipe discharge head:
+    
+        ```bash
+            uv run opengov-firecodes standpipe-head --n 3 --elev 150 --fric 20 --supply 50
+        ```
+    
+    - MAQ check:
+    
+        ```bash
+            uv run opengov-firecodes maq-check --items "Class IB:120:120:2:1,Corrosive:600:500"
+        ```
+    
+    - Report template:
+    
+        ```bash
+            uv run opengov-firecodes report-template --out life_safety_template.csv
+        ```
+    
+    ## Notes for IN/OH/CA
+    - California (CBC/CFC): local amendments and OSFM policies often apply; WUI and energy storage provisions may be stricter.
+    - Indiana/Ohio: state-administered IBC/IFC-based codes with amendments; always reference current state publications and the local AHJ.
+    
+    ## Extend
+    - Add fire flow (IFC App B) calculators per adopted tables for your jurisdiction.
+    - Add detailed hydraulic tree analysis with node-by-node flows and pressures.
+    - Integrate preformatted report sections for performance-based design narratives and egress models.
+```
+
+## Quick start
+
+-    With uv:
+    - uv venv -p 3.11
+    - uv sync
+    - uv run pytest -q
+    - uv run opengov-firecodes occupancy-load --area 2000 --lf 100
+
+-    With hatch:
+    - hatch run test
+    - hatch run lint
+    - hatch run typecheck
+
+-    With tox:
+    - tox
+
+This complete, offline-first toolkit delivers practical Fire Protection utilities for IN/OH/CA workflows, with clear assumptions, configurable parameters, and deterministic tests suitable for rigorous engineering review.
+
