@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔥 OpenGov-FireCodes
+# OpenGov-FireCodes
 
 ### Professional Fire Protection & Life Safety Engineering Toolkit
 
@@ -10,37 +10,37 @@
 
 *A comprehensive, terminal-first engineering toolkit for screening-level fire protection analyses and code compliance documentation, with specialized support for California, Indiana, and Ohio jurisdictions.*
 
-[Features](#-features) •
-[Installation](#-installation) •
-[Quick Start](#-quick-start) •
-[Documentation](#-documentation) •
-[Examples](#-usage-examples)
+[Features](#core-capabilities) •
+[Installation](#installation) •
+[Quick Start](#quick-start) •
+[Documentation](#documentation--resources) •
+[Examples](#usage-examples)
 
 </div>
 
 ---
 
-## 📋 Overview
+## Overview
 
 **OpenGov-FireCodes** is a professional-grade command-line toolkit designed for fire protection engineers, code consultants, and building safety professionals. It provides rapid screening-level calculations aligned with current IBC/IFC, NFPA standards, and state-specific amendments for California, Indiana, and Ohio.
 
-### 🎯 Core Capabilities
+### Core Capabilities
 
 | **Module** | **Functionality** | **Standards** |
 |------------|-------------------|---------------|
-| 🏢 **Occupancy & Egress** | Occupant load calculations, minimum exits, egress capacity, travel distance verification | IBC Ch. 10, IFC Ch. 10 |
-| 💧 **Hydraulic Analysis** | Hazen–Williams friction loss, pipe sizing, pressure calculations | NFPA 13, 14, 20 |
-| 🚿 **Sprinkler Systems** | Area-density demand, design area calculations, hose stream allowances | NFPA 13 |
-| 🚰 **Standpipe Systems** | Class I/II/III demand calculations, pump discharge head, riser sizing | NFPA 14 |
-| ⚡ **Fire Pumps** | Performance curves, BHP/motor sizing, churn pressure, jockey pump design | NFPA 20 |
-| 🌊 **Water Supply** | Supply vs. demand analysis, adequacy verification, storage tank sizing | NFPA 22, IFC App B |
-| 🔔 **Fire Alarm Systems** | Device coverage (smoke, heat, notification), battery backup calculations | NFPA 72 |
-| 🏗️ **Fire Resistance** | Construction type ratings, occupancy separation requirements | IBC Tables 601-602, 508.4 |
-| 💨 **Smoke Control** | Stairwell pressurization, atrium exhaust, smoke layer management | NFPA 92, IBC 909 |
-| ☣️ **Hazardous Materials** | MAQ verification, control area calculations, exemption tracking | IFC Ch. 50, CFC |
-| 📊 **Reporting** | CSV templates, state-specific profiles, documentation scaffolding | — |
+| **Occupancy & Egress** | Occupant load calculations, minimum exits, egress capacity, travel distance verification | IBC Ch. 10, IFC Ch. 10 |
+| **Hydraulic Analysis** | Hazen–Williams friction loss, pipe sizing, pressure calculations | NFPA 13, 14, 20 |
+| **Sprinkler Systems** | Area-density demand, design area calculations, hose stream allowances | NFPA 13 |
+| **Standpipe Systems** | Class I/II/III demand calculations, pump discharge head, riser sizing | NFPA 14 |
+| **Fire Pumps** | Performance curves, BHP/motor sizing, churn pressure, jockey pump design | NFPA 20 |
+| **Water Supply** | Supply vs. demand analysis, adequacy verification, storage tank sizing | NFPA 22, IFC App B |
+| **Fire Alarm Systems** | Device coverage (smoke, heat, notification), battery backup calculations | NFPA 72 |
+| **Fire Resistance** | Construction type ratings, occupancy separation requirements | IBC Tables 601-602, 508.4 |
+| **Smoke Control** | Stairwell pressurization, atrium exhaust, smoke layer management | NFPA 92, IBC 909 |
+| **Hazardous Materials** | MAQ verification, control area calculations, exemption tracking | IFC Ch. 50, CFC |
+| **Reporting** | CSV templates, state-specific profiles, documentation scaffolding | — |
 
-### ⚖️ Jurisdictional Support
+### Jurisdictional Support
 
 - **California (CA)**: CBC/CFC with OSFM amendments, WUI provisions, DSA/HCAI requirements
 - **Indiana (IN)**: Indiana Building/Fire Codes, IDHS State Fire Marshal regulations
@@ -48,7 +48,7 @@
 
 ---
 
-## ⚠️ Professional Disclaimer
+## Professional Disclaimer
 
 > **Important**: This software is an **engineering aid for screening-level calculations only**. It is **NOT** a substitute for:
 > - Adopted building and fire codes (IBC, IFC, CBC, CFC, state amendments)
@@ -61,7 +61,7 @@
 
 ---
 
-## 🚀 Installation
+## Installation
 
 ### Prerequisites
 
@@ -112,7 +112,7 @@ uv run opengov-firecodes --help
 
 ---
 
-## 🎬 Quick Start
+## Quick Start
 
 ```bash
 # List supported state profiles
@@ -140,9 +140,9 @@ uv run opengov-firecodes battery-backup \
 
 ---
 
-## 📚 Usage Examples
+## Usage Examples
 
-### 🏢 Occupancy & Egress Analysis
+### Occupancy & Egress Analysis
 
 #### Calculate Occupant Load
 ```bash
@@ -178,7 +178,7 @@ uv run opengov-firecodes travel-distance \
 # Output: COMPLIANT (allowed 300 ft, measured 275 ft)
 ```
 
-### 💧 Hydraulic Calculations
+### Hydraulic Calculations
 
 #### Hazen–Williams Friction Loss
 ```bash
@@ -212,7 +212,7 @@ uv run opengov-firecodes standpipe-head \
 # Required discharge ≈ 135.0 psi (to achieve 100 psi at outlet)
 ```
 
-### ⚡ Fire Pumps & Water Supply
+### Fire Pumps & Water Supply
 
 #### Fire Pump Performance Analysis
 ```bash
@@ -257,7 +257,7 @@ uv run opengov-firecodes storage-tank \
 # Recommended tank: 50,000 gal (with 10% safety factor)
 ```
 
-### 🔔 Fire Alarm Systems
+### Fire Alarm Systems
 
 #### Device Coverage Calculations
 ```bash
@@ -301,7 +301,7 @@ uv run opengov-firecodes battery-backup \
 # → Specify 18 Ah battery minimum
 ```
 
-### 🏗️ Fire Resistance & Construction
+### Fire Resistance & Construction
 
 #### Fire Rating Requirements (IBC Table 601)
 ```bash
@@ -328,7 +328,7 @@ uv run opengov-firecodes fire-rating \
 # Area increase factor: 1x
 ```
 
-### 💨 Smoke Control Systems
+### Smoke Control Systems
 
 #### Stairwell Pressurization (NFPA 92)
 ```bash
@@ -354,7 +354,7 @@ uv run opengov-firecodes atrium-smoke-control \
 # Smoke layer depth: 20.0 ft (1/3 total height)
 ```
 
-### ☣️ Hazardous Materials (IFC Chapter 50)
+### Hazardous Materials (IFC Chapter 50)
 
 #### Maximum Allowable Quantity (MAQ) Verification
 ```bash
@@ -371,7 +371,7 @@ uv run opengov-firecodes maq-check \
 # Exceeds: Corrosive
 ```
 
-### 📊 Reporting & Documentation
+### Reporting & Documentation
 
 #### Generate Life Safety Template
 ```bash
@@ -399,7 +399,7 @@ uv run opengov-firecodes list-states
 
 ---
 
-## 🗂️ Complete Command Reference
+## Complete Command Reference
 
 | **Command** | **Purpose** | **Key Options** |
 |-------------|-------------|-----------------|
@@ -425,7 +425,7 @@ uv run opengov-firecodes list-states
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## Testing & Quality Assurance
 
 ```bash
 # Run full test suite (15 tests)
@@ -451,7 +451,7 @@ uv run mypy src
 
 ---
 
-## 📖 Documentation & Resources
+## Documentation & Resources
 
 ### Standards References
 
@@ -471,7 +471,7 @@ uv run mypy src
 
 ---
 
-## 🛠️ Development & Extension
+## Development & Extension
 
 ### Project Structure
 
@@ -530,9 +530,9 @@ def custom_calculation(inp: CustomCalculationInput) -> float:
 
 ---
 
-## 📋 State-Specific Notes
+## State-Specific Notes
 
-### 🌉 California (CBC/CFC)
+### California (CBC/CFC)
 
 - **Code Base**: CBC/CFC based on IBC/IFC with California amendments
 - **Authorities**: OSFM (Office of State Fire Marshal), Local Fire Authority, DSA/HCAI
@@ -542,7 +542,7 @@ def custom_calculation(inp: CustomCalculationInput) -> float:
   - OSFM policies and interpretations
   - Local amendments common (verify with AHJ)
 
-### 🏛️ Indiana
+### Indiana
 
 - **Code Base**: Indiana Building/Fire Codes (IBC/IFC-based with state amendments)
 - **Authorities**: IDHS State Fire Marshal, Local AHJ
@@ -551,7 +551,7 @@ def custom_calculation(inp: CustomCalculationInput) -> float:
   - Verify current code edition adoption
   - Local ordinances may apply
 
-### 🌽 Ohio
+### Ohio
 
 - **Code Base**: Ohio Building/Fire Codes (IBC/IFC-based with state amendments)
 - **Authorities**: Ohio Board of Building Standards, Local AHJ
@@ -562,7 +562,7 @@ def custom_calculation(inp: CustomCalculationInput) -> float:
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please:
 
@@ -575,13 +575,13 @@ Contributions are welcome! Please:
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Built with [Typer](https://typer.tiangolo.com/) and [Rich](https://rich.readthedocs.io/)
 - Calculations based on IBC, IFC, and NFPA standards
@@ -589,7 +589,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 ---
 
-## 📞 Support & Contact
+## Support & Contact
 
 - **Issues**: [GitHub Issues](https://github.com/yourusername/OpenGov-FireProtection/issues)
 - **Documentation**: [QUICKSTART.md](QUICKSTART.md)
@@ -600,7 +600,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 <div align="center">
 
-**Built for fire protection engineers, by engineers** 🔥🛡️
+**Built for fire protection engineers, by engineers**
 
 *Professional screening calculations for safer buildings*
 
