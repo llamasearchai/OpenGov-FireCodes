@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
 
+
 @dataclass(frozen=True)
 class MAQItem:
     material: str
@@ -18,10 +19,12 @@ class MAQItem:
         adj = self.adjusted_maq()
         return float(self.quantity / adj) if adj > 0 else float("inf")
 
+
 @dataclass(frozen=True)
 class MAQSummary:
     total_materials: int
     exceeds: List[str]
+
 
 def maq_check(items: List[MAQItem]) -> MAQSummary:
     exceeds = [it.material for it in items if it.ratio() > 1.0]

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import pandas as pd
 
+
 def write_life_safety_template(path: Path) -> None:
     cols = [
         "project",

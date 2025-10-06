@@ -9,7 +9,7 @@ description = "OpenGov-FireCodes: Fire protection and life safety screening tool
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "OpenGov-FireCodes Maintainers" }]
+authors = [{ name = "Nik Jois", email = "nikjois@llamasearch.ai" }]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",

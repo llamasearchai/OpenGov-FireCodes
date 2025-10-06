@@ -1,6 +1,6 @@
-# 🎉 OpenGov-FireCodes Project Summary
+# OpenGov-FireCodes Project Summary
 
-## 📊 Project Statistics
+## Project Statistics
 
 - **Total Modules**: 15 core modules
 - **Total Commands**: 17 CLI commands
@@ -11,7 +11,7 @@
 
 ---
 
-## 🏗️ Complete Architecture
+## Complete Architecture
 
 ### Core Modules (15)
 
@@ -67,69 +67,69 @@
 
 ---
 
-## 🎯 Calculation Capabilities
+## Calculation Capabilities
 
 ### Occupancy & Life Safety
-- ✅ Occupant load (IBC Table 1004.5)
-- ✅ Minimum exits (IBC Table 1006.2.1)
-- ✅ Egress capacity (IBC 1005.3.1/1005.3.2)
-- ✅ Travel distance (IBC Table 1017.2)
+- Occupant load (IBC Table 1004.5)
+- Minimum exits (IBC Table 1006.2.1)
+- Egress capacity (IBC 1005.3.1/1005.3.2)
+- Travel distance (IBC Table 1017.2)
 
 ### Hydraulics & Piping
-- ✅ Hazen-Williams friction loss (NFPA 13)
-- ✅ Pipe pressure drop calculations
-- ✅ Flow-pressure relationships
+- Hazen-Williams friction loss (NFPA 13)
+- Pipe pressure drop calculations
+- Flow-pressure relationships
 
 ### Sprinkler Systems
-- ✅ Area-density method (NFPA 13)
-- ✅ Design area calculations
-- ✅ Hose stream allowances
+- Area-density method (NFPA 13)
+- Design area calculations
+- Hose stream allowances
 
 ### Standpipe Systems
-- ✅ Class I demand (NFPA 14)
-- ✅ Pump discharge head
-- ✅ Elevation and friction losses
+- Class I demand (NFPA 14)
+- Pump discharge head
+- Elevation and friction losses
 
 ### Fire Pumps
-- ✅ Performance curves (NFPA 20)
-- ✅ Brake horsepower (BHP)
-- ✅ Motor sizing with service factor
-- ✅ Churn pressure (140% rated)
-- ✅ Jockey pump sizing (1% rule)
+- Performance curves (NFPA 20)
+- Brake horsepower (BHP)
+- Motor sizing with service factor
+- Churn pressure (140% rated)
+- Jockey pump sizing (1% rule)
 
 ### Water Supply
-- ✅ Supply vs. demand analysis
-- ✅ Adequacy verification
-- ✅ Storage tank sizing (NFPA 22)
-- ✅ Combined sprinkler/standpipe storage
+- Supply vs. demand analysis
+- Adequacy verification
+- Storage tank sizing (NFPA 22)
+- Combined sprinkler/standpipe storage
 
 ### Fire Alarm
-- ✅ Smoke detector spacing (NFPA 72)
-- ✅ Heat detector spacing
-- ✅ Notification appliance coverage
-- ✅ Battery backup (24h + 5min)
+- Smoke detector spacing (NFPA 72)
+- Heat detector spacing
+- Notification appliance coverage
+- Battery backup (24h + 5min)
 
 ### Fire Rating
-- ✅ Construction type ratings (IBC Table 601)
-- ✅ Occupancy separation (IBC Table 508.4)
-- ✅ Allowable area increases
+- Construction type ratings (IBC Table 601)
+- Occupancy separation (IBC Table 508.4)
+- Allowable area increases
 
 ### Smoke Control
-- ✅ Stairwell pressurization (NFPA 92)
-- ✅ Fan CFM calculations
-- ✅ Door opening forces
-- ✅ Atrium smoke exhaust
-- ✅ Clear height and layer depth
+- Stairwell pressurization (NFPA 92)
+- Fan CFM calculations
+- Door opening forces
+- Atrium smoke exhaust
+- Clear height and layer depth
 
 ### Hazardous Materials
-- ✅ MAQ calculations (IFC Ch. 50)
-- ✅ Sprinkler multipliers
-- ✅ Control area multipliers
-- ✅ Exceedance tracking
+- MAQ calculations (IFC Ch. 50)
+- Sprinkler multipliers
+- Control area multipliers
+- Exceedance tracking
 
 ---
 
-## 📁 File Structure
+## File Structure
 
 ```
 OpenGov-FireProtection/
@@ -177,9 +177,9 @@ OpenGov-FireProtection/
 
 ---
 
-## 🚀 Features Delivered
+## Features Delivered
 
-### ✅ Core Functionality
+### Core Functionality
 - [x] Complete CLI with 17 commands
 - [x] All 15 calculation modules implemented
 - [x] Comprehensive test suite (15 tests)
@@ -188,7 +188,7 @@ OpenGov-FireProtection/
 - [x] State profiles (CA/IN/OH)
 - [x] Error handling and validation
 
-### ✅ Engineering Standards
+### Engineering Standards
 - [x] IBC/IFC compliance
 - [x] NFPA 13 (Sprinkler)
 - [x] NFPA 14 (Standpipe)
@@ -198,7 +198,7 @@ OpenGov-FireProtection/
 - [x] NFPA 92 (Smoke Control)
 - [x] IFC Ch. 50 (Hazmat)
 
-### ✅ Professional Quality
+### Professional Quality
 - [x] Clean code architecture
 - [x] Frozen dataclasses for immutability
 - [x] Comprehensive docstrings
@@ -210,7 +210,7 @@ OpenGov-FireProtection/
 
 ---
 
-## 🎓 Standards & Codes Covered
+## Standards & Codes Covered
 
 | Standard | Coverage | Key Features |
 |----------|----------|--------------|
@@ -226,7 +226,7 @@ OpenGov-FireProtection/
 
 ---
 
-## 📈 Performance Metrics
+## Performance Metrics
 
 - **Startup Time**: < 1 second
 - **Calculation Speed**: Instant (< 100ms per command)
@@ -236,7 +236,7 @@ OpenGov-FireProtection/
 
 ---
 
-## 🔬 Example Use Cases
+## Example Use Cases
 
 1. **Quick occupant load check** for permit submittals
 2. **Egress verification** during plan reviews
@@ -250,18 +250,18 @@ OpenGov-FireProtection/
 
 ---
 
-## 🎯 Target Users
+## Target Users
 
-- 🔥 **Fire Protection Engineers**
-- 🏗️ **Building Code Consultants**
-- 👷 **Plan Reviewers / AHJs**
-- 🎓 **Engineering Students**
-- 📋 **Compliance Specialists**
-- 🏛️ **Government Inspectors**
+- Fire Protection Engineers
+- Building Code Consultants
+- Plan Reviewers / AHJs
+- Engineering Students
+- Compliance Specialists
+- Government Inspectors
 
 ---
 
-## 🌟 Key Differentiators
+## Key Differentiators
 
 1. **Terminal-First**: Fast, scriptable, no GUI overhead
 2. **State-Specific**: CA/IN/OH profiles built-in
@@ -274,20 +274,20 @@ OpenGov-FireProtection/
 
 ---
 
-## 📝 Version History
+## Version History
 
 ### v0.1.0 (October 2025)
-- ✅ Initial release
-- ✅ 15 core modules
-- ✅ 17 CLI commands
-- ✅ 15 comprehensive tests
-- ✅ CA/IN/OH state profiles
-- ✅ Professional documentation
-- ✅ MIT License
+- Initial release
+- 15 core modules
+- 17 CLI commands
+- 15 comprehensive tests
+- CA/IN/OH state profiles
+- Professional documentation
+- MIT License
 
 ---
 
-## 🔮 Future Roadmap
+## Future Roadmap
 
 ### Phase 2 (Planned)
 - [ ] Fire flow calculations (IFC App B)
@@ -305,19 +305,19 @@ OpenGov-FireProtection/
 
 ---
 
-## 🏆 Achievement Summary
+## Achievement Summary
 
 **OpenGov-FireCodes** is now a **production-ready, professional-grade fire protection engineering toolkit** with:
 
-✅ **Comprehensive Coverage**: 15 modules spanning all major fire protection systems  
-✅ **Professional Quality**: Clean code, full tests, excellent documentation  
-✅ **Standards Compliant**: IBC, IFC, NFPA 13/14/20/72/92 aligned  
-✅ **State-Specific**: CA/IN/OH profiles and amendments  
-✅ **User-Friendly**: 17 intuitive CLI commands with rich output  
-✅ **Open Source**: MIT licensed for community benefit  
+- **Comprehensive Coverage**: 15 modules spanning all major fire protection systems
+- **Professional Quality**: Clean code, full tests, excellent documentation
+- **Standards Compliant**: IBC, IFC, NFPA 13/14/20/72/92 aligned
+- **State-Specific**: CA/IN/OH profiles and amendments
+- **User-Friendly**: 17 intuitive CLI commands with rich output
+- **Open Source**: MIT licensed for community benefit
 
-**Status**: ✅ **COMPLETE & READY FOR USE** 🎉
+**Status**: **COMPLETE & READY FOR USE**
 
 ---
 
-*Built with ❤️ for the fire protection engineering community*
+Built for the fire protection engineering community

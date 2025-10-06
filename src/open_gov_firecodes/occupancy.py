@@ -4,10 +4,12 @@ from dataclasses import dataclass
 
 from .utils import ceil_int
 
+
 @dataclass(frozen=True)
 class OccupantLoadInput:
     area_ft2: float
     load_factor_ft2_per_person: float
+
 
 def occupant_load(inp: OccupantLoadInput) -> int:
     """

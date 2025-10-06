@@ -1,17 +1,17 @@
 # OpenGov-FireCodes Quick Start Guide
 
-## ✅ Project Setup Complete!
+## Project Setup Complete
 
 Your Fire Protection and Life Safety toolkit is now fully installed and ready to use.
 
-## 📦 What's Installed
+## What's Installed
 
 - **Python Package**: `opengov-firecodes` v0.1.0
 - **Dependencies**: numpy, pandas, typer, rich
 - **Dev Tools**: pytest, pytest-cov, ruff, mypy
-- **Tests**: 5 passing tests ✓
+- **Tests**: 15 passing tests
 
-## 🚀 Quick Test Commands
+## Quick Test Commands
 
 ### 1. List Supported States
 ```bash
@@ -60,7 +60,7 @@ uv run opengov-firecodes maq-check --items "Class IB:120:120:2:1,Corrosive:600:5
 uv run opengov-firecodes report-template --out life_safety_template.csv
 ```
 
-## 🧪 Running Tests
+## Running Tests
 
 ```bash
 # Run all tests
@@ -73,7 +73,7 @@ uv run pytest --cov=open_gov_firecodes --cov-report=term-missing
 uv run pytest -q
 ```
 
-## 🔧 Development Commands
+## Development Commands
 
 ```bash
 # Format code
@@ -89,7 +89,7 @@ uv run mypy src
 tox
 ```
 
-## 📊 Example Workflow
+## Example Workflow
 
 For a typical fire protection analysis:
 
@@ -110,7 +110,7 @@ uv run opengov-firecodes sprinkler-demand --density 0.10 --area 5000 --hose 250
 uv run opengov-firecodes standpipe-head --n 2 --elev 100 --fric 15
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 OpenGov-FireProtection/
@@ -129,21 +129,21 @@ OpenGov-FireProtection/
 └── README.md                 # Documentation
 ```
 
-## ⚠️ Important Notes
+## Important Notes
 
 - **Not a Code/Standard**: This is an engineering aid only
 - **Verify with AHJ**: Always confirm with local authority
 - **State Amendments**: CA/IN/OH have specific modifications
 - **Professional Review**: Results require engineering judgment
 
-## 🎯 Next Steps
+## Next Steps
 
 1. Review state-specific requirements in `src/open_gov_firecodes/states.py`
 2. Customize load factors in `src/open_gov_firecodes/occupancy.py`
 3. Add project-specific report templates
 4. Extend with additional calculations for your jurisdiction
 
-## 📞 Getting Help
+## Getting Help
 
 - Check `README.md` for full documentation
 - Review test files in `tests/` for usage examples
